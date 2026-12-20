@@ -1,6 +1,7 @@
 import express from 'express'
 import cors from 'cors'
 import 'dotenv/config'
+import { getAllArticles } from './utils/content'
 
 const app = express()
 app.use(cors())
@@ -11,9 +12,9 @@ app.get('/api/health', (req,res) => {
 })
 
 app.get('/api/artcles', (req, res) => {
-    res.json([
-     {  slug: 'demo', title: '示例文章', type: 'tech', date: '2026-12-16' }
- ])
+    const type = req.query.type
+    const list = getAllArticles(type).map(({ content, ...rest}))
+    
 })
 
 
