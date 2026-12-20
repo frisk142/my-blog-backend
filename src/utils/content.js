@@ -7,6 +7,9 @@ const CONTENT_ROOT = path.resolve(
     process.env.CONTENT_ROOT || 'content'
 )
 
+console.log('[debug] cmd =', process.cwd())
+console.log('[debug] env CONTENT_ROOT=', CONTENT_ROOT)
+
 const ARTICLE_TYPES = ['tech', 'essay']
 
 function parseArticle(type, filePath) {
