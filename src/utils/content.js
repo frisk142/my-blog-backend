@@ -7,7 +7,7 @@ const CONTENT_ROOT = path.resolve(
     process.env.CONTENT_ROOT || 'content'
 )
 
-console.log('[debug] cmd =', process.cwd())
+console.log('[debug] cwd =', process.cwd())
 console.log('[debug] env CONTENT_ROOT=', CONTENT_ROOT)
 
 const ARTICLE_TYPES = ['tech', 'essay']
@@ -19,15 +19,15 @@ function parseArticle(type, filePath) {
     const slug = path.basename(filePath, '.md')
 
     const regexDate = raw.match(/date:\s*['"]?([\d-]+)['"]?/)
-    const date = parsed.data.data || (regexDate? regexDate[1] : '未知日期')
+    const date = parsed.data.date || (regexDate? regexDate[1] : '未知日期')
 
     return {
         slug,
         type,
-        title: parsed.data.tile || slug,
+        title: parsed.data.title || slug,
         date,
         cover: parsed.data.cover || '',
-        summary: parsed.data.content.replace(/\s+/g, '').slice(0, 80,),
+        summary: parsed.content.replace(/\s+/g, '').slice(0, 80,),
         content: parsed.content
     }
 }
@@ -43,12 +43,11 @@ export function getAllArticles(type) {
         const files = fs.readdirSync(dir).filter(f => f.endsWith('.md'))
         for (const file of files) {
             result.push(parseArticle(t, path.join(dir, file)))
-
         }
     }
 
  return result.sort ((a, b) =>
-    string(b.bate).localeCompare(string(a.date)) 
+    String(b.date).localeCompare(String(a.date)) 
   )
 }
 
