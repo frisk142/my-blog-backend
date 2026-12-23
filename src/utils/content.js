@@ -12,7 +12,7 @@ console.log('[debug] env CONTENT_ROOT=', CONTENT_ROOT)
 
 const ARTICLE_TYPES = ['tech', 'essay']
 
-function parseArticle(type, filePath) {
+async function parseArticle(type, filePath) {
     const raw = fs.readFileSync(filePath, 'utf-8')
     const parsed = matter(raw)
 
@@ -32,18 +32,24 @@ function parseArticle(type, filePath) {
     }
 }
 
-export function getAllArticles(type) {
+export async function getAllArticles(type) {
     const types = type ? [type] : ARTICLE_TYPES
     const result =[]
 
     for (const t of types) {
         const dir = path.join(CONTENT_ROOT, t)
-        if (!fs.existsSync(dir)) continue
-
-        const files = fs.readdirSync(dir).filter(f => f.endsWith('.md'))
-        for (const file of files) {
-            result.push(parseArticle(t, path.join(dir, file)))
+        try{
+            await fs.access(dir)
+        } catch {
+            continue
         }
+        const files = fs.readdirSync(dir).filter(f => f.endsWith('.md'))
+        
+        const articles = await Promise.all(
+            files.map(file => parseArticle(t, path.join(dir, file)))
+        )
+    
+        result.push(...articles)
     }
 
  return result.sort ((a, b) =>
@@ -51,14 +57,16 @@ export function getAllArticles(type) {
   )
 }
 
-export function getArticleBySlug(slug, type) {
+export async function getArticleBySlug(slug, type) {
     const types = type ? [type] : ARTICLE_TYPES
 
     for (const t of types) {
-        const filePath = path.join(CONTENT_ROOT,t , `${slug}.md`)
-        if (fs.existsSync(filePath)) {
-            return parseArticle(t, filePath)
-        }
+        const filePath = path.join(CONTENT_ROOT, t, `${slug}.md`)
+        try{
+            await fs.access(filePath)
+            return await parseArticle(t, filePath)
+        } catch {
+     }
     }
 
 return null
