@@ -1,7 +1,7 @@
 import express from 'express'
 import cors from 'cors'
 import 'dotenv/config'
-import { getAllArticles } from './utils/content'
+import { getAllArticles, getArticleBySlug } from './utils/content.js'
 
 const app = express()
 app.use(cors())
@@ -13,23 +13,19 @@ app.get('/api/health', (req,res) => {
 
 app.get('/api/artcles', (req, res) => {
     const type = req.query.type
-    const list = getAllArticles(type).map(({ content, ...rest}))
-    
+    const list = getAllArticles(type).map(({ content, ...rest }) => rest )
+    res.json(list)
 })
 
 
 app.get('/api/artcles/:slug', (req, res) => {
-    const { slug } = req.params
-    if (slug === 'demo') {
-        return res.json ({
-            slug: 'demo',
-            title: '示例文章',
-            type: 'tech',
-            date: '2026-12-16',
-            content: '# HEllo Backend\n\n这里是从接口返回的正文'
-        })
+    const article = getArticleBySlug(req.params.slug, res.query.type)
+
+    if (!article) {
+        return res.status(404).json({ message: "文章不存在" })
     }
-    res.status(404).json({ message: '文章不存在' })
+
+  res.json(article)
 })
 
 const PORT = process.env.PORT || 3000
