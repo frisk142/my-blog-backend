@@ -13,7 +13,7 @@ console.log('[log] env CONTENT_ROOT_IMG=', CONTENT_ROOT)
 
 const ARTICLE_TYPES = ['tech', 'essay']
 
-const EXCLUDE_DIRS = new set(['profile_posts', '.git', 'node_modules'])
+const EXCLUDE_DIRS = new Set(['profile_posts', '.git', 'node_modules'])
 
 async function discoverArticleTypes() {
     const entries = await fs.readdir(CONTENT_ROOT, {withFileTypes: true})
