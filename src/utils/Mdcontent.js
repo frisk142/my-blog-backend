@@ -1,3 +1,4 @@
+import'dotenv/config' 
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import matter from 'gray-matter'
@@ -5,13 +6,11 @@ import matter from 'gray-matter'
 
 const CONTENT_ROOT = path.resolve(
     process.cwd(),
-    process.env.CONTENT_ROOT_IMG || 'content'
+    process.env.CONTENT_ROOT || 'content'
 )
 
 console.log('[log] cwd =', process.cwd())
-console.log('[log] env CONTENT_ROOT_IMG=', CONTENT_ROOT)
-
-const ARTICLE_TYPES = ['tech', 'essay']
+console.log('[log] env CONTENT_ROOT=', process.env.CONTENT_ROOT)
 
 const EXCLUDE_DIRS = new Set(['profile_posts', '.git', 'node_modules'])
 
